@@ -5,9 +5,11 @@ if ! command -v node >/dev/null 2>&1; then
   read -k 1 "?按任意键关闭..."
   exit 1
 fi
-echo "1/2 正在编译原生 macOS Apple Vision OCR 组件..."
+echo "1/3 正在编译原生 macOS Apple Vision OCR 组件..."
 swiftc -O src/ocr_video.swift -o bin/ocr_video || exit 1
-echo "2/2 正在从上游公开配装器拉取最新数据..."
+echo "2/3 正在编译原生 macOS 辅助拖动组件（仅用于可选自动翻页扫衣柜）..."
+swiftc -O src/mac_input.swift -o bin/mac_input || exit 1
+echo "3/3 正在从上游公开配装器拉取最新数据..."
 node update_data.mjs || exit 1
 echo ""
 echo "✅ 初始化完成！请查看 README.md 开始使用。"

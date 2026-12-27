@@ -3,6 +3,7 @@ data/*.js
 
 # Compiled local binaries
 bin/ocr_video
+bin/mac_input
 
 # User-generated wardrobe & outfit outputs
 output/
