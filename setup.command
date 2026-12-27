@@ -1,0 +1,14 @@
+#!/bin/zsh
+cd "$(dirname "$0")"
+if ! command -v node >/dev/null 2>&1; then
+  echo "请先安装 Node.js (https://nodejs.org/) 后再运行本脚本。"
+  read -k 1 "?按任意键关闭..."
+  exit 1
+fi
+echo "1/2 正在编译原生 macOS Apple Vision OCR 组件..."
+swiftc -O src/ocr_video.swift -o bin/ocr_video || exit 1
+echo "2/2 正在从上游公开配装器拉取最新数据..."
+node update_data.mjs || exit 1
+echo ""
+echo "✅ 初始化完成！请查看 README.md 开始使用。"
+read -k 1 "?按任意键关闭..."

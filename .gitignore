@@ -1,0 +1,14 @@
+# Third-party data fetched at runtime by user (do not commit upstream data)
+data/*.js
+
+# Compiled local binaries
+bin/ocr_video
+
+# User-generated wardrobe & outfit outputs
+output/
+config/
+
+# macOS & Node
+.DS_Store
+node_modules/
+*.log
