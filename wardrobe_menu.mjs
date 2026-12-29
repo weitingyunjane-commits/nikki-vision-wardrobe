@@ -11,6 +11,7 @@ import path from 'node:path';
 import readline from 'node:readline';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { APP_VERSION, printUpdateNoticeIfAvailable } from './check_update.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const EXTRACT_SCRIPT = path.join(__dirname, 'extract_wardrobe.mjs');
@@ -68,8 +69,9 @@ async function main() {
   const ask = (q) => new Promise((r) => rl.question(q, r));
 
   console.log('\n========================================================');
-  console.log('  奇迹暖暖 · 衣柜导出与配装工具（macOS 本地 Vision OCR）');
+  console.log(`  奇迹暖暖 · 衣柜导出与配装工具 v${APP_VERSION}（本地 Vision OCR）`);
   console.log('========================================================');
+  await printUpdateNoticeIfAvailable();
   console.log('  [1] iPhone 镜像自动翻页扫衣柜');
   console.log('      ⚠️  不建议开启：需要授予系统「辅助功能 + 录屏」高权限，');
   console.log('          且涉及模拟拖动操作，存在一定安全性与用户协议风险！');

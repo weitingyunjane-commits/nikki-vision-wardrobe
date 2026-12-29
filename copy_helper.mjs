@@ -14,6 +14,7 @@ import vm from 'node:vm';
 import readline from 'node:readline';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { APP_VERSION, printUpdateNoticeIfAvailable } from './check_update.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(__dirname, 'data');
@@ -99,11 +100,12 @@ function recalcIfNeeded(removedList) {
 
 async function main() {
   let themes = loadThemes();
+  await printUpdateNoticeIfAvailable();
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   const ask = (q) => new Promise((r) => rl.question(q, r));
 
   while (true) {
-    console.log('\n=== 一键复制配装助手（纯剪贴板，零自动化操作）===');
+    console.log(`\n=== 一键复制配装助手 v${APP_VERSION}（纯剪贴板，零自动化操作）===`);
     themes.forEach((t, i) => {
       console.log(`  [${String(i + 1).padStart(2)}] ${t.theme.padEnd(10, '　')} (${t.itemCount} 件, 预计裸分 ${t.totalScore})`);
     });
