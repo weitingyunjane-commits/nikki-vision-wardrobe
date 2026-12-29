@@ -1,6 +1,10 @@
 #!/usr/bin/env node
 /**
- * 统一交互入口：选择「2. 录屏/截图离线导入（推荐）」或「1. iPhone 镜像自动翻页（不推荐，含安全警告）」
+ * 统一交互入口：
+ *   - [2] 录屏/截图离线导入（推荐 ⭐ 纯只读、零权限）
+ *   - [1] iPhone 镜像自动翻页（不推荐，含安全警告）
+ *   - [3] 根据现有衣柜重新计算 17 主题配装（含第二/三顶配）
+ *   - [4] 拉取最新上游衣柜与关卡数据并重算
  */
 
 import path from 'node:path';
@@ -12,13 +16,15 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const EXTRACT_SCRIPT = path.join(__dirname, 'extract_wardrobe.mjs');
 const AUTO_SCAN_SCRIPT = path.join(__dirname, 'auto_scan_wardrobe.mjs');
 const CALC_SCRIPT = path.join(__dirname, 'calc_arena.mjs');
+const UPDATE_SCRIPT = path.join(__dirname, 'update_data.mjs');
 
 function unescapeDragPath(raw) {
   let s = raw.trim();
   if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))) {
-    s = s.slice(1, -1);
+    return s.slice(1, -1);
   }
-  return s.replace(/\\ /g, ' ').replace(/\\([()&'"])/g, '$1');
+  // 处理 macOS Finder 拖入终端时对空格、括号、方括号、$、# 等字符的反斜杠转义
+  return s.replace(/\\(.)/g, '$1');
 }
 
 async function runVideoImportFlow(ask) {
@@ -62,7 +68,7 @@ async function main() {
   const ask = (q) => new Promise((r) => rl.question(q, r));
 
   console.log('\n========================================================');
-  console.log('  奇迹暖暖 · 衣柜导出工具（macOS 本地 Apple Vision OCR）');
+  console.log('  奇迹暖暖 · 衣柜导出与配装工具（macOS 本地 Vision OCR）');
   console.log('========================================================');
   console.log('  [1] iPhone 镜像自动翻页扫衣柜');
   console.log('      ⚠️  不建议开启：需要授予系统「辅助功能 + 录屏」高权限，');
@@ -70,10 +76,12 @@ async function main() {
   console.log('');
   console.log('  [2] 录屏 / 截图离线导入（强烈推荐 ⭐ 零权限、纯只读、最安全！）');
   console.log('      把手机录屏拖进窗口即可离线识字，完全不接触游戏进程。');
+  console.log('  [3] 根据现有衣柜重新计算 17 主题配装（含第二/三顶配与互斥兜底）');
+  console.log('  [4] 拉取上游最新衣柜与关卡数据并重算');
   console.log('  [q] 退出');
   console.log('--------------------------------------------------------\n');
 
-  const choice = (await ask('请选择模式 (默认 2，输入 1 / 2 / q): ')).trim().toLowerCase() || '2';
+  const choice = (await ask('请选择模式 (默认 2，输入 1 / 2 / 3 / 4 / q): ')).trim().toLowerCase() || '2';
 
   if (choice === 'q') {
     rl.close();
@@ -90,6 +98,20 @@ async function main() {
       return;
     }
     execFileSync('node', [AUTO_SCAN_SCRIPT], { stdio: 'inherit' });
+    return;
+  }
+
+  if (choice === '3') {
+    rl.close();
+    execFileSync('node', [CALC_SCRIPT], { stdio: 'inherit' });
+    return;
+  }
+
+  if (choice === '4') {
+    rl.close();
+    execFileSync('node', [UPDATE_SCRIPT], { stdio: 'inherit' });
+    console.log('');
+    execFileSync('node', [CALC_SCRIPT], { stdio: 'inherit' });
     return;
   }
 

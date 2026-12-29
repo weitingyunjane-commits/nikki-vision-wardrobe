@@ -7,7 +7,7 @@
  *   node auto_scan_wardrobe.mjs               # 开始自动翻页扫描（可连续扫多个分类）
  *   node auto_scan_wardrobe.mjs --max-pages 300
  *
- * 紧急中止：运行中随时把鼠标甩到屏幕【最左上角】即可立刻停止！
+ * 紧急中止：运行中按住【Esc】键 0.5 秒、晃动鼠标或甩到左上角均可立刻停止！
  */
 
 import fs from 'node:fs';
@@ -33,7 +33,7 @@ function runInput(args) {
     return execFileSync(BIN_INPUT, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }).trim();
   } catch (err) {
     if (err.status === 42) {
-      console.error('\n🛑 已触发左上角紧急中止，正在保存已扫描的衣柜...');
+      console.error('\n🛑 已触发紧急中止（Esc / 鼠标移开 / 左上角），正在保存已扫描的衣柜...');
       return 'FAILSAFE';
     }
     throw err;
@@ -56,6 +56,12 @@ function checkPermission() {
 }
 
 function loadNikkiContext() {
+  for (const f of ['tool.js', 'wardrobe.js', 'scoring.js', 'flist.js', 'model.js']) {
+    if (!fs.existsSync(path.join(DATA_DIR, f))) {
+      console.error(`❌ 缺少数据文件 data/${f}，请先双击 setup.command 或运行: node update_data.mjs`);
+      process.exit(1);
+    }
+  }
   const ctx = {
     console,
     $: { inArray: (val, arr) => (Array.isArray(arr) ? arr.indexOf(val) : -1) },
@@ -123,7 +129,7 @@ function buildMatcher(allClothes, categoryHint) {
     if (exactMap.has(text)) return exactMap.get(text);
     const nk = normalizeName(text);
     if (nk.length >= 2 && normMap.has(nk)) return normMap.get(nk);
-    if (nk.length >= 3 && nk.length <= 12) {
+    if (nk.length >= 4 && nk.length <= 12) {
       const hits = [];
       for (const k of normKeys) {
         if (Math.abs(k.length - nk.length) > 1) continue;
@@ -271,6 +277,10 @@ async function main() {
     process.exit(0);
   }
 
+  if (!fs.existsSync(BIN_INPUT) || !fs.existsSync(BIN_OCR)) {
+    console.error('❌ 缺少本地编译组件 bin/mac_input 或 bin/ocr_video，请先双击 setup.command 初始化！');
+    process.exit(1);
+  }
   checkPermission();
   const { rl, ask } = createPrompt();
 
@@ -294,7 +304,8 @@ async function main() {
   if (fs.existsSync(WARDROBE_OUT)) {
     const raw = fs.readFileSync(WARDROBE_OUT, 'utf8').trim();
     if (raw) {
-      ctx.loadNew(raw);
+      if (raw.includes('|')) ctx.loadNew(raw);
+      else ctx.load(raw);
       let existingCount = 0;
       for (const c of ctx.clothes) if (c.own) existingCount++;
       console.log(`已自动加载并继续合并已有衣柜 (${existingCount} 件)。`);
